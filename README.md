@@ -68,7 +68,21 @@ Biến dùng chung và siêu tham số từng mô hình nằm trong `configs/con
 
 ```bash
 python scripts/train_segformer.py   # SegFormer-B2, cần pretrained/mit_b2.pth
+
+# thí nghiệm đổi loss (report mục 9): ce | dice_bce | focal | tversky (preset trong configs/config.json: loss_presets)
+python scripts/train_segformer.py --loss tversky --max-iters 16000 --eval-interval 2000 \
+    --work-dir outputs/segformer_b2/kvasir_seg_tversky_16k
+
+# so sánh nhiều lần chạy: bảng (CI 95%, so sánh cặp) + biểu đồ P/R, HD95, theo diện tích, kiểu lỗi, mức sụt chuyển miền
+python scripts/compare_runs.py --ref CE --run CE=<dir_ce> --run Tversky=<dir_tversky> --out report/figures/loss_paired --prefix loss
+
+# kết quả thí nghiệm loss đã chạy trên Kaggle: đọc notebooks/dl-segformer_<loss>.ipynb -> report/tables/loss_*.csv + report/figures/loss/
+python scripts/loss_study.py
 ```
+
+Chạy trên Kaggle: import `notebooks/train_segformer_kaggle.ipynb`, đặt `LOSS`, `MAX_ITERS`, rồi *Save & Run All* (hướng dẫn trong ô đầu notebook). Gói code cho Kaggle: `python scripts/build_kaggle.py`.
+
+`results.json` có thêm `fg_Precision`, `fg_Recall` (cộng dồn) và `img_Dice/IoU/Precision/Recall`, `HD95_mean/median` (theo ảnh); `per_image.csv` ghi metric từng ảnh.
 
 Kế hoạch và đối chiếu với code gốc: [docs/segformer_plan.md](docs/segformer_plan.md)
 
@@ -95,7 +109,20 @@ Kết quả nằm ở `<work-dir>/analysis/`:
 
 Notebook Kaggle chạy bước này ngay sau khi train (ô 4b). Mặt nạ dự đoán `analysis/pred/` chỉ vài MB, tải về máy là phân tích lại được. Bước phân tích không phụ thuộc mô hình: U-Net chỉ cần ghi mặt nạ 0/255 vào `analysis/pred/<dataset>/<tên>.png` là dùng chung được.
 
-## Tiến độ: 3 commit gần nhất
+## Tiến độ
+
+Trạng thái ngày 05/12/2026 (chi tiết: [report/report.md](report/report.md) mục 1, nhật ký công việc: [report/work_report.md](report/work_report.md)):
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Pipeline dữ liệu Kvasir-SEG + CVC-ClinicDB, chia tập, augmentation, phân tích artifact | Xong |
+| SegFormer-B2 (CE, 160k): trong miền + chuyển miền Kvasir → CVC, bản chất lỗi | Xong (report mục 8) |
+| Thí nghiệm đổi loss CE / Dice+BCE / Focal / Tversky (16k iter) | Xong (report mục 9); còn thiếu CI cặp theo ảnh |
+| U-Net (so sánh CNN với Transformer) | Chưa có kết quả trong repo |
+| ISIC 2018, PH2 | Hoãn |
+| Bộ test `tests/` | Đã gỡ ở commit `9c01cd5`; cần khôi phục nếu muốn giữ |
+
+### Ba commit đầu của phần SegFormer
 
 Tóm tắt nhanh:
 
