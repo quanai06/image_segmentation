@@ -62,6 +62,14 @@
       "loss_weight": 1.0
     },
 
+    "_loss_presets": "Thí nghiệm đổi loss (giai đoạn 2): scripts/train_segformer.py --loss <tên> thay mục 'loss' bằng preset tương ứng, mọi thứ khác giữ nguyên.",
+    "loss_presets": {
+      "ce": {"type": "CrossEntropyLoss", "use_sigmoid": false, "loss_weight": 1.0},
+      "dice_bce": {"type": "dice_bce", "bce_weight": 1.0, "dice_weight": 1.0, "smooth": 1.0},
+      "focal": {"type": "focal", "gamma": 2.0, "alpha": 0.5, "_note": "mặc định của mmseg FocalLoss; alpha 0.5 = không cân lớp, chỉ còn hiệu ứng focusing"},
+      "tversky": {"type": "tversky", "alpha": 0.3, "beta": 0.7, "smooth": 1.0, "_note": "alpha phạt FP, beta phạt FN"}
+    },
+
     "optimizer": {
       "type": "AdamW",
       "lr": 6e-05,

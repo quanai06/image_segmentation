@@ -17,7 +17,7 @@ import numpy as np
 import torch
 
 from medseg.training.evaluate import evaluate
-from medseg.training.losses import segformer_ce_loss
+from medseg.training.losses import build_loss
 from medseg.training.optim import build_optimizer, build_scheduler
 
 
@@ -68,7 +68,7 @@ def load_checkpoint(path: str | Path, model, optimizer=None, scheduler=None, map
 def train(model: torch.nn.Module, train_loader, val_loader, cfg: dict, work_dir: str | Path,
           device: torch.device, resume: str | Path | None = None, log=print) -> dict:
     """Huấn luyện theo cấu hình `load_model_config(...)`. Trả về metric tốt nhất trên val."""
-    common, runner, head = cfg["common"], cfg["runner"], cfg["decode_head"]
+    common, runner = cfg["common"], cfg["runner"]
     work_dir = Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     if device.type == "cuda" and runner.get("cudnn_benchmark") and not common.get("deterministic"):
@@ -80,7 +80,8 @@ def train(model: torch.nn.Module, train_loader, val_loader, cfg: dict, work_dir:
     start = load_checkpoint(resume, model, optimizer, scheduler, map_location=device) if resume else 0
 
     max_iters = runner["max_iters"]
-    loss_cfg = cfg["loss"]
+    loss_fn = build_loss(cfg)
+    log(f"loss: {cfg['loss']}")
     log_path = work_dir / "log.jsonl"
     key = runner.get("eval_metric", "mIoU")
     best = {"metric": key, "score": float("-inf"), "iter": None}
@@ -100,8 +101,7 @@ def train(model: torch.nn.Module, train_loader, val_loader, cfg: dict, work_dir:
         mask = batch["mask"].to(device, non_blocking=True)
 
         logits = model(image)
-        loss = segformer_ce_loss(logits, mask, align_corners=head["align_corners"],
-                                 ignore_index=common["ignore_index"], loss_weight=loss_cfg["loss_weight"])
+        loss = loss_fn(logits, mask)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         optimizer.step()

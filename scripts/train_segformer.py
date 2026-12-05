@@ -6,14 +6,18 @@ Chạy từ gốc repo:
     python scripts/train_segformer.py --resume outputs/segformer_b2/kvasir_seg/latest.pth
     python scripts/train_segformer.py --eval-only outputs/segformer_b2/kvasir_seg/best.pth
 
-Tùy chọn ghi đè (--max-iters, --batch-size, --no-pretrained) chỉ dùng để chạy thử nhanh;
-mặc định giữ nguyên cấu hình gốc của SegFormer.
+    # thí nghiệm đổi loss (giai đoạn 2): chỉ đổi loss, lịch train rút ngắn giống nhau cho mọi loss
+    python scripts/train_segformer.py --loss tversky --max-iters 16000 --eval-interval 2000         --work-dir outputs/segformer_b2/kvasir_seg_tversky
+
+Mặc định giữ nguyên cấu hình gốc của SegFormer. Các ghi đè (--loss, --max-iters, --eval-interval,
+--batch-size, --no-pretrained) được in ra và ghi vào config_used.json.
 
 Cần trọng số ImageNet `pretrained/mit_b2.pth` (link trong README của SegFormer).
 """
 
 import argparse
 import copy
+import csv
 import json
 import sys
 from pathlib import Path
@@ -24,7 +28,7 @@ from medseg.config import load_model_config  # noqa: E402
 from medseg.data import build_dataloader  # noqa: E402
 from medseg.models import build_segformer, load_mit_pretrained  # noqa: E402
 from medseg.paths import from_root, to_root  # noqa: E402
-from medseg.training import evaluate, load_checkpoint, resolve_device, set_seed, train  # noqa: E402
+from medseg.training import LOSS_TYPES, evaluate_full, load_checkpoint, resolve_device, set_seed, train  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:
@@ -35,7 +39,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--work-dir", default=None, help="mặc định: <output_dir>/<model>/<dataset>")
     p.add_argument("--resume", default=None)
     p.add_argument("--eval-only", default=None, metavar="CKPT", help="chỉ đánh giá checkpoint trên test và chuyển miền")
-    p.add_argument("--max-iters", type=int, default=None, help="ghi đè runner.max_iters (chạy thử)")
+    p.add_argument("--max-iters", type=int, default=None, help="ghi đè runner.max_iters")
+    p.add_argument("--eval-interval", type=int, default=None, help="ghi đè runner.eval_interval (đánh giá val để chọn best.pth)")
+    p.add_argument("--loss", choices=LOSS_TYPES, default=None, help="thay mục loss bằng loss_presets[<tên>] trong config")
     p.add_argument("--batch-size", type=int, default=None, help="ghi đè runner.batch_size (chạy thử)")
     p.add_argument("--no-pretrained", action="store_true", help="không nạp mit_b2.pth (chạy thử)")
     return p.parse_args()
@@ -50,6 +56,12 @@ def apply_overrides(cfg: dict, args: argparse.Namespace) -> dict:
         for k in ("log_interval", "checkpoint_interval", "eval_interval"):
             runner[k] = min(runner[k], args.max_iters)
         print(f"[ghi đè] max_iters={args.max_iters}")
+    if args.eval_interval is not None:
+        runner["eval_interval"] = args.eval_interval
+        print(f"[ghi đè] eval_interval={args.eval_interval}")
+    if args.loss is not None:
+        cfg["loss"] = copy.deepcopy(cfg["loss_presets"][args.loss])
+        print(f"[ghi đè] loss={args.loss} {cfg['loss']}")
     if args.batch_size is not None:
         runner["batch_size"] = args.batch_size
         print(f"[ghi đè] batch_size={args.batch_size}")
@@ -70,19 +82,25 @@ def make_loader(common: dict, dataset: str, split: str, batch_size: int):
 
 
 def final_eval(model, cfg: dict, dataset: str, device, work_dir: Path) -> dict:
-    """Đánh giá trên tập test cùng bộ và trên bộ chuyển miền; ghi results.json."""
+    """Đánh giá trên tập test cùng bộ và trên bộ chuyển miền; ghi results.json và per_image.csv."""
     common, bs = cfg["common"], cfg["runner"]["batch_size"]
     targets = {f"{dataset}/{common['test_split']}": (dataset, common["test_split"])}
     cross = common.get("cross_domain")
     if cross and cross["dataset"] != dataset:
         targets[f"{cross['dataset']}/{cross['split']}"] = (cross["dataset"], cross["split"])
-    results = {}
+    results, per_image = {}, []
     for tag, (ds, split) in targets.items():
         loader = make_loader(common, ds, split, bs)
-        results[tag] = evaluate(model, loader, device, common["num_classes"], common["ignore_index"])
+        results[tag], rows = evaluate_full(model, loader, device, common["num_classes"], common["ignore_index"])
+        per_image += [{"target": tag, **r} for r in rows]
         print(f"[{tag}] " + "  ".join(f"{k} {v:.4f}" for k, v in results[tag].items()))
+    results["loss"] = cfg["loss"]
     with open(work_dir / "results.json", "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
+    with open(work_dir / "per_image.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(per_image[0]))
+        w.writeheader()
+        w.writerows(per_image)
     return results
 
 
