@@ -30,3 +30,7 @@ Kaggle/*.zip
 pretrained/
 base/*
 Kaggle/*
+experiments/runs/*
+!experiments/runs/.gitkeep
+experiments/
+.agents/

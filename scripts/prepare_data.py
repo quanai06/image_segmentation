@@ -39,10 +39,17 @@ def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def prepare(name: str, spec: dict, size: int, threshold: int, preset: str = "none",
-            steps: list[str] | None = None, params: PreprocessParams | None = None) -> None:
+def prepare(
+    name: str,
+    spec: dict,
+    size: int,
+    threshold: int,
+    preset: str = "none",
+    steps: list[str] | None = None,
+    params: PreprocessParams | None = None,
+) -> None:
     images = list_images(from_root(spec["raw_images"]))
-    prefix = spec.get("mask_prefix", "")  # vd ETIS: ảnh 1.tif <-> mặt nạ p1.tif
+    prefix = spec.get("mask_prefix", "")
     masks = {p.stem.removeprefix(prefix): p for p in list_images(from_root(spec["raw_masks"]))}
     missing = [p.stem for p in images if p.stem not in masks]
     if missing:
@@ -78,7 +85,6 @@ def prepare(name: str, spec: dict, size: int, threshold: int, preset: str = "non
             **info,
         })
 
-    # manifest chung (có trên Git) chỉ ghi cho bản không tiền xử lý
     meta = DATA / "metadata" / f"{name}_manifest.csv" if preset == "none" else out / "manifest.csv"
     meta.parent.mkdir(parents=True, exist_ok=True)
     with open(meta, "w", newline="", encoding="utf-8") as f:
