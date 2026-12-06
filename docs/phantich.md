@@ -1,21 +1,18 @@
-# Phân tích U-Net và U-Net encoder ResNet34 theo hai notebook trên GitHub
+# Phân tích và so sánh U-Net với U-Net encoder ResNet34 bằng Dice và IoU
 
-## 1. Phạm vi và nguồn kết quả
+## 1. Mục tiêu phân tích
 
-Tài liệu này phân tích **hai notebook đã train đang lưu trên nhánh `nem`**,
-phiên bản `8eb477dff702948b4cdeb8af636735f81e3a8e4b`:
+Tài liệu so sánh khả năng phân đoạn polyp của **U-Net tự cài từ đầu** và
+**U-Net dùng encoder ResNet34 pretrained**, dựa trên kết quả đánh giá
+Kvasir-SEG với **100 ảnh test mỗi mô hình**.
 
-- [Unet.ipynb trên GitHub](https://github.com/quanai06/image_segmentation/blob/8eb477dff702948b4cdeb8af636735f81e3a8e4b/notebooks/Unet.ipynb).
-- [Unet_ResNet34.ipynb trên GitHub](https://github.com/quanai06/image_segmentation/blob/8eb477dff702948b4cdeb8af636735f81e3a8e4b/notebooks/Unet_ResNet34.ipynb).
-- [Số liệu đã trích xuất của cùng phiên bản](https://github.com/quanai06/image_segmentation/blob/8eb477dff702948b4cdeb8af636735f81e3a8e4b/report/results/experiments.json).
+Nội dung tập trung vào Dice/IoU tổng thể, hiệu năng theo diện tích và vị
+trí vùng tổn thương, các trường hợp dự đoán tốt hoặc sai, cùng nguyên
+nhân có thể giải thích sự khác biệt giữa hai mô hình.
 
-Phạm vi là **test Kvasir-SEG, 100 ảnh mỗi mô hình**, đánh giá bằng Dice và
-IoU. Không ghép số liệu CVC hoặc các lần chạy khác vào hai notebook này.
-Các ảnh minh họa dưới đây cũng lấy từ đúng phiên bản GitHub nói trên.
-
-Dice/IoU trong phần kết quả là **chỉ số đánh giá** trên mask nhị phân.
-Loss huấn luyện của cả hai là **0,5 BCEWithLogits + 0,5 soft Dice**, không
-phải hai thí nghiệm huấn luyện riêng bằng Dice loss và IoU loss.
+Cả hai được huấn luyện bằng **0,5 BCEWithLogits + 0,5 soft Dice**.
+Dice và IoU được dùng làm **chỉ số đánh giá** mức chồng lấp giữa mask
+dự đoán và mask thật.
 
 ## 2. Thiết lập và mức độ công bằng của phép so sánh
 
@@ -146,14 +143,14 @@ ngẫu nhiên đại diện toàn bộ test.
 
 ### 6.1. U-Net từ đầu
 
-![Năm ảnh U-Net có Dice cao nhất trong notebook trên GitHub](../report/results/unet_kvasir/test_best_cases.png)
+![Năm ảnh U-Net có Dice cao nhất trên Kvasir-SEG](../report/results/unet_kvasir/test_best_cases.png)
 
 Các ảnh tốt có GT tương đối tập trung, dự đoán phủ gần hết vùng thật,
 FP/FN chủ yếu thành dải nhỏ quanh biên. Dice nằm khoảng 0,961–0,981 theo
 số hiển thị. Đây là ví dụ mạng học được vị trí và hình dạng ở một số ảnh;
 mô tả “biên rõ” chưa được gán nhãn cho toàn bộ test để thống kê tần suất.
 
-![Năm ảnh U-Net có Dice thấp nhất trong notebook trên GitHub](../report/results/unet_kvasir/test_worst_cases.png)
+![Năm ảnh U-Net có Dice thấp nhất trên Kvasir-SEG](../report/results/unet_kvasir/test_worst_cases.png)
 
 **Hàng 1–2:** pred xuất hiện ở vị trí khác GT, Dice/IoU đều bằng 0. Đây
 là chọn sai vùng, không phải mạng không tạo dự đoán. Một giả thuyết là
@@ -170,13 +167,13 @@ giữ chi tiết mảnh, nhưng chưa có ablation để xác định nguyên nh
 
 ### 6.2. U-Net encoder ResNet34 pretrained
 
-![Năm ảnh ResNet34 có Dice cao nhất trong notebook trên GitHub](../report/results/unet_resnet34_kvasir/test_best_cases.png)
+![Năm ảnh ResNet34 có Dice cao nhất trên Kvasir-SEG](../report/results/unet_resnet34_kvasir/test_best_cases.png)
 
 Các ảnh tốt cho thấy vùng TP phủ gần hết GT và ít FP/FN quanh biên.
 Những ví dụ này hỗ trợ kết quả mean Dice cao và 84 ảnh có Dice ≥0,8,
 không có nghĩa mô hình xử lý tốt mọi ảnh hoặc mọi điều kiện.
 
-![Năm ảnh ResNet34 có Dice thấp nhất trong notebook trên GitHub](../report/results/unet_resnet34_kvasir/test_worst_cases.png)
+![Năm ảnh ResNet34 có Dice thấp nhất trên Kvasir-SEG](../report/results/unet_resnet34_kvasir/test_worst_cases.png)
 
 **Hàng 1 và 4:** dự đoán giữ một số phần của GT nhưng bỏ vùng còn lại,
 thể hiện bằng nhiều FN. Dice khoảng 0,613/0,652 dù pred có giao GT.
@@ -208,7 +205,7 @@ bình không đồng nghĩa tốt hơn ở mọi ảnh**. Không dùng năm dòn
 
 ## 8. Kết luận và giới hạn
 
-Trong hai notebook được giữ nguyên trên GitHub, cấu hình ResNet34
+Trên tập test Kvasir-SEG được đánh giá, cấu hình ResNet34
 pretrained đạt mean Dice/IoU **0,8968/0,8246**, cao hơn **0,7636/0,6580**
 của U-Net từ đầu. ResNet34 cải thiện các nhóm diện tích và chạm mép đã
 báo cáo, tăng số ảnh Dice ≥0,8 từ 59 lên 84 và giảm các ca bỏ sót lớn.
