@@ -24,3 +24,7 @@ checkpoints/*
 logs/*
 !logs/.gitkeep
 Kaggle/*
+experiments/runs/*
+!experiments/runs/.gitkeep
+experiments/
+.agents/
