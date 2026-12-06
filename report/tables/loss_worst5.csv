@@ -1,0 +1,61 @@
+run,target,rank,image,dice,gt_area_pct
+CE#1,kvasir_seg/test,1,ck2bxw18mmz1k0725litqq2mc,0.21,30.6
+CE#1,kvasir_seg/test,2,cju15l5ubz9yh0855b3ivdpse,0.54,3.5
+CE#1,kvasir_seg/test,3,cju3ykamdj9u208503pygyuc8,0.56,1.7
+CE#1,kvasir_seg/test,4,cju32zhbnc1oy0801iyv1ix6p,0.56,25.2
+CE#1,kvasir_seg/test,5,cju7aez2x1jtj0871ztezs3oi,0.7,2.9
+CE#1,cvc_clinicdb/all,1,52,0.0,1.0
+CE#1,cvc_clinicdb/all,2,559,0.0,0.3
+CE#1,cvc_clinicdb/all,3,424,0.07,2.3
+CE#1,cvc_clinicdb/all,4,154,0.07,0.5
+CE#1,cvc_clinicdb/all,5,15,0.08,32.8
+CE#2,kvasir_seg/test,1,ck2bxw18mmz1k0725litqq2mc,0.22,30.6
+CE#2,kvasir_seg/test,2,cju15l5ubz9yh0855b3ivdpse,0.5,3.5
+CE#2,kvasir_seg/test,3,cju3ykamdj9u208503pygyuc8,0.53,1.7
+CE#2,kvasir_seg/test,4,cju32zhbnc1oy0801iyv1ix6p,0.55,25.2
+CE#2,kvasir_seg/test,5,cju2yljr0yzhw0988ecf271ly,0.67,22.7
+CE#2,cvc_clinicdb/all,1,52,0.0,1.0
+CE#2,cvc_clinicdb/all,2,559,0.0,0.3
+CE#2,cvc_clinicdb/all,3,15,0.07,32.8
+CE#2,cvc_clinicdb/all,4,25,0.11,45.8
+CE#2,cvc_clinicdb/all,5,154,0.12,0.5
+Dice+BCE,kvasir_seg/test,1,ck2bxw18mmz1k0725litqq2mc,0.22,30.6
+Dice+BCE,kvasir_seg/test,2,cju3ykamdj9u208503pygyuc8,0.47,1.7
+Dice+BCE,kvasir_seg/test,3,cju15l5ubz9yh0855b3ivdpse,0.54,3.5
+Dice+BCE,kvasir_seg/test,4,cju32zhbnc1oy0801iyv1ix6p,0.55,25.2
+Dice+BCE,kvasir_seg/test,5,cju2yljr0yzhw0988ecf271ly,0.72,22.7
+Dice+BCE,cvc_clinicdb/all,1,424,0.0,2.3
+Dice+BCE,cvc_clinicdb/all,2,52,0.0,1.0
+Dice+BCE,cvc_clinicdb/all,3,154,0.05,0.5
+Dice+BCE,cvc_clinicdb/all,4,15,0.09,32.8
+Dice+BCE,cvc_clinicdb/all,5,25,0.12,45.8
+Focal,kvasir_seg/test,1,ck2bxw18mmz1k0725litqq2mc,0.23,30.6
+Focal,kvasir_seg/test,2,cju15l5ubz9yh0855b3ivdpse,0.5,3.5
+Focal,kvasir_seg/test,3,cju3ykamdj9u208503pygyuc8,0.56,1.7
+Focal,kvasir_seg/test,4,cju32zhbnc1oy0801iyv1ix6p,0.57,25.2
+Focal,kvasir_seg/test,5,cju7aez2x1jtj0871ztezs3oi,0.73,2.9
+Focal,cvc_clinicdb/all,1,52,0.0,1.0
+Focal,cvc_clinicdb/all,2,559,0.0,0.3
+Focal,cvc_clinicdb/all,3,154,0.08,0.5
+Focal,cvc_clinicdb/all,4,15,0.09,32.8
+Focal,cvc_clinicdb/all,5,25,0.12,45.8
+Tversky,kvasir_seg/test,1,ck2bxw18mmz1k0725litqq2mc,0.23,30.6
+Tversky,kvasir_seg/test,2,cju3ykamdj9u208503pygyuc8,0.4,1.7
+Tversky,kvasir_seg/test,3,cju32zhbnc1oy0801iyv1ix6p,0.54,25.2
+Tversky,kvasir_seg/test,4,cju7aez2x1jtj0871ztezs3oi,0.67,2.9
+Tversky,kvasir_seg/test,5,cju414lf2l1lt0801rl3hjllj,0.68,14.6
+Tversky,cvc_clinicdb/all,1,424,0.0,2.3
+Tversky,cvc_clinicdb/all,2,559,0.0,0.3
+Tversky,cvc_clinicdb/all,3,154,0.05,0.5
+Tversky,cvc_clinicdb/all,4,25,0.11,45.8
+Tversky,cvc_clinicdb/all,5,585,0.2,2.2
+CE 160k,kvasir_seg/test,1,ck2bxw18mmz1k0725litqq2mc,0.25,30.6
+CE 160k,kvasir_seg/test,2,cju0tl3uz8blh0993wxvn7ly3,0.31,0.5
+CE 160k,kvasir_seg/test,3,cju3ykamdj9u208503pygyuc8,0.48,1.7
+CE 160k,kvasir_seg/test,4,cju30ajhw09sx0988qyahx9s8,0.52,28.3
+CE 160k,kvasir_seg/test,5,cju32zhbnc1oy0801iyv1ix6p,0.56,25.2
+CE 160k,cvc_clinicdb/all,1,204,0.0,3.2
+CE 160k,cvc_clinicdb/all,2,52,0.0,1.0
+CE 160k,cvc_clinicdb/all,3,559,0.0,0.3
+CE 160k,cvc_clinicdb/all,4,71,0.0,0.8
+CE 160k,cvc_clinicdb/all,5,569,0.02,2.3

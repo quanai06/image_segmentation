@@ -23,6 +23,12 @@ checkpoints/*
 !checkpoints/.gitkeep
 logs/*
 !logs/.gitkeep
+
+# Kaggle: gói build ra (tạo lại bằng scripts/build_kaggle.py) và trọng số pretrained
+Kaggle/medseg-code/
+Kaggle/*.zip
+pretrained/
+base/*
 Kaggle/*
 experiments/runs/*
 !experiments/runs/.gitkeep
