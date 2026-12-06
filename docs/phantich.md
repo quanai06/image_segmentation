@@ -73,6 +73,15 @@ so sánh, phải dùng cùng cách gộp cho cả hai mô hình và ghi rõ tron
 | U-Net từ đầu | 0,7680 | 0,6233 | 0,7636 | 0,6580 |
 | U-Net ResNet34 pretrained | **0,8912** | **0,8038** | **0,8968** | **0,8246** |
 
+### 4.1. Phân tích biểu đồ so sánh Dice/IoU
+
+![Biểu đồ so sánh Dice và IoU của hai mô hình](../report/results/comparison.png)
+
+Trục ngang chia thành bốn chỉ số: Global Dice, Global IoU, mean Dice và
+mean IoU. Trục dọc là điểm từ 0 đến 1; cột xanh là U-Net từ đầu, cột cam
+là U-Net ResNet34 pretrained. Cột cam cao hơn ở cả bốn nhóm, phù hợp với
+việc cấu hình ResNet34 đạt độ chồng lấp tốt hơn về tổng thể.
+
 Cấu hình ResNet34 cao hơn ở cả hai cách gộp. Mean Dice tăng **13,32 điểm
 phần trăm**, mean IoU tăng **16,65 điểm phần trăm**. Mức tăng được tính
 bằng `100 × (điểm ResNet34 − điểm U-Net)`, không phải phần trăm tăng tương đối.
@@ -81,6 +90,48 @@ Kết quả phù hợp với việc cấu hình encoder pretrained phân đoạn
 về trung bình trong hai run đã lưu. Tuy nhiên, kiến trúc, chuẩn hóa và
 mức kiểm chứng split ở mục 2 chưa cho phép kết luận nhân quả riêng về
 pretraining hoặc khả năng tổng quát hóa sang dataset khác.
+
+### 4.2. Phân tích đường cong huấn luyện U-Net
+
+![Đường cong loss và Dice của U-Net](../report/results/unet_kvasir/training_curves.png)
+
+Hình trái biểu diễn loss, hình phải biểu diễn Dice theo epoch. Đường xanh
+là train, đường cam là validation. Giai đoạn đầu, train loss và validation
+loss cùng giảm, đồng thời Dice tăng, cho thấy mô hình đang học được các
+đặc trưng hữu ích thay vì chỉ cải thiện trên dữ liệu train.
+
+Ở giai đoạn cuối, hai đường tách nhau rõ hơn. Từ epoch 32 đến 42:
+
+- Train loss giảm từ **0,1943 xuống 0,0605**, train Dice tăng từ **0,8256
+  lên 0,9484**.
+- Validation loss tăng từ **0,2748 lên 0,3230**; validation Dice không
+  vượt mức tốt nhất **0,7634** ở epoch 32 và kết thúc ở **0,7591**.
+
+Đây là dấu hiệu overfitting: học tốt thêm trên train nhưng không cải thiện
+tương ứng trên validation. Vì vậy, dùng checkpoint epoch 32 để test hợp
+lý hơn việc mặc định lấy trọng số epoch cuối. Chưa thể từ đường cong này
+xác định riêng nguyên nhân là lượng dữ liệu, kiến trúc hay thiếu augmentation.
+
+### 4.3. Phân tích đường cong huấn luyện ResNet34
+
+![Đường cong loss và Dice của U-Net ResNet34](../report/results/unet_resnet34_kvasir/training_curves.png)
+
+Ở epoch đầu, validation Dice đã đạt **0,8026**, so với **0,3478** của
+U-Net từ đầu. Validation Dice tốt nhất đạt **0,8874** ở epoch 20, sớm hơn
+epoch 32 của U-Net. Trong hai run này, cấu hình ResNet34 đạt điểm validation
+cao từ sớm và đạt checkpoint tốt nhất sau ít epoch hơn.
+
+Tuy vậy, đường train và validation vẫn có khoảng cách. Từ epoch 20 đến
+30, train loss giảm **0,0260 → 0,0174**, train Dice tăng **0,9776 → 0,9847**,
+nhưng validation loss tăng **0,1572 → 0,1668** và validation Dice giảm
+**0,8874 → 0,8834**. Mô hình pretrained cũng có dấu hiệu overfitting;
+không thể kết luận cứ train lâu hơn sẽ tốt hơn.
+
+Sự khác biệt giữa hai đường cong phù hợp với lợi thế của cấu hình encoder
+pretrained, nhưng chưa cô lập được tác dụng pretraining vì kiến trúc và
+chuẩn hóa đầu vào cũng khác. Dice trong log train/validation và mean Dice
+trên test ở bảng kết quả thuộc các phép đánh giá khác nhau; không dùng
+điểm validation thay cho điểm test.
 
 ## 5. Thường làm tốt hoặc gặp khó ở đâu?
 
