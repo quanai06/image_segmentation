@@ -10,6 +10,31 @@ Nhóm thực hiện gồm ba thành viên: **Nguyễn Bá Nam**, **Nguyễn Thu 
 
 Nghiên cứu đối chứng có kiểm soát ba họ mô hình gồm mạng tích chập **U-Net** tự cài đặt và **ResUNet34** tiền huấn luyện, kiến trúc Transformer phân cấp **SegFormer-B2**, và mô hình nền **Segment Anything Model** ở chế độ zero-shot. Từ các chẩn đoán thực nghiệm về tính bổ trợ từng ca ảnh giữa CNN và Transformer, giới hạn của việc đổi hàm mất mát, nút thắt định vị của SAM và giới hạn kẹp của bỏ phiếu mặt nạ truyền thống, nhóm đề xuất **DAP-SAM**. Kiến trúc này giữ đóng băng toàn bộ trọng số của SAM, chỉ học một nhánh mã hóa gợi ý nhẹ gồm **21.168 tham số** từ xác suất cùng bản đồ bất đồng hai chuyên gia, và giới hạn việc tái thiết biên bên trong dải hình thái bán kính 4 pixel.
 
+## Cấu hình thực nghiệm và phiên bản thư viện
+
+Toàn bộ các mô hình được huấn luyện và đánh giá đồng nhất trên **1 GPU NVIDIA RTX 3090 24 GB VRAM**, độ phân giải ảnh **256×256**, bộ tối ưu **AdamW** và hàm mất mát chuẩn **BCE + soft Dice**. Riêng **DAP-SAM** chỉ huấn luyện nhánh gợi ý trên đặc trưng ảnh SAM ViT-B đã lưu đệm.
+
+| Mô hình | Số tham số học | Tốc độ học | Batch size | Lịch huấn luyện | Thời gian |
+|---|---:|---:|---:|---:|---:|
+| U-Net | 31.0M | 1e-4 | 8 | 80 epoch | 17 phút |
+| ResUNet34 | 24.3M | 2e-4 | 8 | 60 epoch | 4 phút |
+| SegFormer-B2 | 27.5M | 6e-5 | 16 | 16.000 bước | 68 phút |
+| **DAP-SAM** | **21.2k** | 1e-3 | 8 | 15 epoch | **7 phút** |
+
+Phiên bản môi trường và các thư viện chính được khóa trong `requirements.txt` và `pyproject.toml`:
+
+| Thành phần | Phiên bản | Vai trò chính |
+|---|---|---|
+| Python | >= 3.10 | Môi trường thực thi mã nguồn |
+| torch / torchvision | >= 2.4 / >= 0.19 | Huấn luyện mô hình và trọng số tiền huấn luyện ResNet34 |
+| segment-anything | 1.0 | Nạp kiến trúc và trọng số đóng băng SAM ViT-B và ViT-H |
+| albumentations | 2.0.8 | Tăng cường dữ liệu hình học và màu sắc đồng bộ ảnh cùng mặt nạ |
+| opencv-python-headless | 5.0.0.93 | Xử lý hình thái học, co giãn ảnh và khử phản xạ sáng |
+| tifffile | 2026.10.15 | Giải mã chuẩn xác ảnh TIFF 3 kênh màu của CVC-ClinicDB |
+| numpy / scipy / scikit-learn | 2.5.4 / 1.18.1 / 1.9.1 | Chia tập, tính khoảng cách HD95 và kiểm định Wilcoxon–Holm |
+| pandas / matplotlib / pillow | 3.1.1 / 3.11.2 / 13.0.0 | Tổng hợp bảng số liệu và trực quan hóa biểu đồ |
+| PyYAML / tqdm / pytest | 6.0.3 / 4.70.1 / 9.2.0 | Đọc tệp cấu hình, hiển thị tiến trình và kiểm thử tự động |
+
 ## Kết quả chính
 
 Toàn bộ mô hình được đánh giá đồng nhất trên lưới ảnh 256×256 với mức phạt HD95 là 362 pixel cho các ca dự đoán rỗng. Kết quả **DAP-SAM** là trung bình qua 3 hạt giống 1, 2 và 42 với độ lệch chuẩn không quá 0.002.
@@ -199,4 +224,3 @@ Nhóm xin gửi lời cảm ơn chân thành đến các tác giả, phòng nghi
 - **Albumentations** cho bộ công cụ tăng cường dữ liệu ảnh và mặt nạ đồng bộ: https://github.com/albumentations-team/albumentations
 - **Bộ dữ liệu Kvasir-SEG** của Simula Research Laboratory: https://datasets.simula.no/kvasir-seg/
 - **Bộ dữ liệu CVC-ClinicDB** của nhóm nghiên cứu Bệnh viện Clínic và Trung tâm Thị giác Máy tính Barcelona: https://polyp.grand-challenge.org/CVCClinicDB/
-- **Mẫu bài thuyết trình LaTeX Beamer** của deepmancer được tham khảo làm nền bố cục cho bộ slide: https://github.com/deepmancer/latex-presentation-template
